@@ -169,7 +169,7 @@ footer b{color:var(--foam)}
     <p class="lede">공항 픽업부터 호핑투어까지, 나트랑 현지에서 직접 운영합니다. 오늘 바다를 보고 날짜를 고르세요.</p>
     <div class="acts">
       <button class="btn c" data-book="pickup">예약하기</button>
-      <button class="btn g play" data-play><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.500z"/></svg>실시간으로 보기</button>
+      <button class="btn g play" data-play><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.500z"/></svg>실시간으로 보기</button><span data-vc></span>
     </div>
     <div class="gauge">
       <div><small>기온</small><b><span data-now="t">–</span><i>°C</i></b></div>
@@ -232,7 +232,7 @@ footer b{color:var(--foam)}
 
 <div class="dock"><button class="btn k" data-kakao>상담</button><button class="btn c" data-book="pickup">예약하기</button></div>
 
-<script src="common.js?v=4"></script>
+<script src="common.js?v=5"></script>
 <script>
 const $=s=>document.querySelector(s);
 $('#hero-img').src=NT.PH.live;$('#hero-img').onerror=function(){this.onerror=null;this.src=NT.PH.coast};

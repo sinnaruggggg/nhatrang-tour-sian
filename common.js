@@ -128,11 +128,14 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-soon]')){e.preventDefault();NT.toast('시안에서는 열리지 않는 화면입니다');return}
   const pl=e.target.closest('[data-play]');if(pl){const l=pl.closest('[data-live]');if(l&&!l.querySelector('iframe')){l.classList.add('playing');
     l.insertAdjacentHTML('beforeend','<iframe src="https://www.youtube-nocookie.com/embed/n8lmPY3dEfA?autoplay=1&mute=1&playsinline=1&controls=0&rel=0&modestbranding=1&iv_load_policy=3&enablejsapi=1" allow="autoplay; encrypted-media" allowfullscreen title="나트랑 실시간 바다"></iframe>');
+    (l.querySelector('[data-vc]')||l).insertAdjacentHTML('beforeend','<div class="nt-vc"><button type="button" data-full aria-label="전체 화면으로 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>전체 화면</span></button><a href="https://www.youtube.com/watch?v=n8lmPY3dEfA" target="_blank" rel="noopener" aria-label="유튜브에서 보기"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.600 7.200a2.500 2.500 0 0 0-1.760-1.770C18.250 5 12 5 12 5s-6.250 0-7.840.43A2.500 2.500 0 0 0 2.400 7.200 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.800 2.500 2.500 0 0 0 1.760 1.770C5.750 19 12 19 12 19s6.250 0 7.840-.43a2.500 2.500 0 0 0 1.760-1.770A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.800zM10 15V9l5.200 3z"/></svg><span>유튜브</span></a></div>');
     const f=l.querySelector('iframe'),k=Math.max(1,Math.ceil(360/(l.clientHeight||360))),W=k>1?k*100+'%':'';
     if(k>1){f.style.width=W;f.style.height=W;f.style.transform='scale('+1/k+')';f.style.transformOrigin='0 0'}
     const nudge=()=>{f.style.width='calc('+(W||'100%')+' - 1px)';requestAnimationFrame(()=>requestAnimationFrame(()=>f.style.width=W))};
     const go=()=>{try{['mute','playVideo'].forEach(fn=>f.contentWindow.postMessage(JSON.stringify({event:'command',func:fn,args:[]}),'*'))}catch(_){}};
     f.addEventListener('load',()=>{nudge();[300,1200,2500,4500].forEach(t=>setTimeout(go,t));setTimeout(nudge,1200)});if(window.ResizeObserver)new ResizeObserver(nudge).observe(l)}}
+  const fu=e.target.closest('[data-full]');if(fu){const f=fu.closest('[data-live]').querySelector('iframe'),rq=f&&(f.requestFullscreen||f.webkitRequestFullscreen);
+    if(rq){try{const p=rq.call(f);if(p&&p.catch)p.catch(()=>open('https://www.youtube.com/watch?v=n8lmPY3dEfA','_blank','noopener'))}catch(_){open('https://www.youtube.com/watch?v=n8lmPY3dEfA','_blank','noopener')}}else open('https://www.youtube.com/watch?v=n8lmPY3dEfA','_blank','noopener');return}
   const c=e.target.closest('[data-fx-chip]');if(c){$('[data-fx-in]').value=c.dataset.fxChip;paintFx()}
 });
 document.addEventListener('input',e=>{if(e.target.matches('[data-fx-in]'))paintFx()});
@@ -140,6 +143,13 @@ document.addEventListener('input',e=>{if(e.target.matches('[data-fx-in]'))paintF
 /* 공통 모양: 예약 창, 알림, 시안 전환 (색과 글꼴은 각 시안의 --bk-* 값을 따른다) */
 const css=`
 [data-live].playing{background:#000}[data-live].playing>img{visibility:hidden}
+.nt-vc{position:absolute;right:8px;bottom:8px;z-index:4;display:flex;gap:6px}
+.nt-vc button,.nt-vc a{width:34px;height:34px;border-radius:99px;border:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:rgba(0,0,0,.62);color:#fff;cursor:pointer;text-decoration:none;font:inherit;font-weight:700;font-size:15px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.nt-vc svg{width:18px;height:18px;flex:none}.nt-vc span{display:none}
+.nt-vc button:hover,.nt-vc a:hover{background:rgba(0,0,0,.85)}.nt-vc :focus-visible{outline:2px solid #fff;outline-offset:2px}
+[data-vc]{display:contents}[data-vc] .nt-vc{position:static;gap:10px;flex-wrap:wrap}
+[data-vc] .nt-vc button,[data-vc] .nt-vc a{width:auto;height:54px;padding:0 20px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35)}[data-vc] .nt-vc span{display:inline}
+[data-live] iframe:fullscreen{pointer-events:auto}
 #nt-toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,12px);background:#101820;color:#fff;font-size:14px;font-weight:600;padding:11px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:.25s;z-index:300;max-width:88vw;text-align:center}
 #nt-toast.on{opacity:1;transform:translate(-50%,0)}
 .nt-flash{animation:ntf .5s}@keyframes ntf{from{opacity:.25}}
