@@ -127,9 +127,12 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-kakao]')){e.preventDefault();NT.toast('카카오톡 채널 상담으로 연결됩니다 (채널 개설 후)');return}
   if(e.target.closest('[data-soon]')){e.preventDefault();NT.toast('시안에서는 열리지 않는 화면입니다');return}
   const pl=e.target.closest('[data-play]');if(pl){const l=pl.closest('[data-live]');if(l&&!l.querySelector('iframe')){l.classList.add('playing');
-    l.insertAdjacentHTML('beforeend','<iframe src="https://www.youtube-nocookie.com/embed/n8lmPY3dEfA?autoplay=1&mute=1&playsinline=1&controls=0&rel=0&modestbranding=1&iv_load_policy=3" allow="autoplay; encrypted-media" allowfullscreen title="나트랑 실시간 바다"></iframe>');
-    const f=l.querySelector('iframe'),nudge=()=>{f.style.width='calc(100% - 1px)';requestAnimationFrame(()=>requestAnimationFrame(()=>f.style.width=''))};
-    f.addEventListener('load',()=>{nudge();setTimeout(nudge,1200)});if(window.ResizeObserver)new ResizeObserver(nudge).observe(l)}}
+    l.insertAdjacentHTML('beforeend','<iframe src="https://www.youtube-nocookie.com/embed/n8lmPY3dEfA?autoplay=1&mute=1&playsinline=1&controls=0&rel=0&modestbranding=1&iv_load_policy=3&enablejsapi=1" allow="autoplay; encrypted-media" allowfullscreen title="나트랑 실시간 바다"></iframe>');
+    const f=l.querySelector('iframe'),k=Math.max(1,Math.ceil(360/(l.clientHeight||360))),W=k>1?k*100+'%':'';
+    if(k>1){f.style.width=W;f.style.height=W;f.style.transform='scale('+1/k+')';f.style.transformOrigin='0 0'}
+    const nudge=()=>{f.style.width='calc('+(W||'100%')+' - 1px)';requestAnimationFrame(()=>requestAnimationFrame(()=>f.style.width=W))};
+    const go=()=>{try{['mute','playVideo'].forEach(fn=>f.contentWindow.postMessage(JSON.stringify({event:'command',func:fn,args:[]}),'*'))}catch(_){}};
+    f.addEventListener('load',()=>{nudge();[300,1200,2500,4500].forEach(t=>setTimeout(go,t));setTimeout(nudge,1200)});if(window.ResizeObserver)new ResizeObserver(nudge).observe(l)}}
   const c=e.target.closest('[data-fx-chip]');if(c){$('[data-fx-in]').value=c.dataset.fxChip;paintFx()}
 });
 document.addEventListener('input',e=>{if(e.target.matches('[data-fx-in]'))paintFx()});
