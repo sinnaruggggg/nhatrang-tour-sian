@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>시안 B | TOVI 나트랑</title>
+<meta name="theme-color" content="#FFD43B">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+@font-face{font-family:GS;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff) format('woff');font-weight:700;font-display:swap}
+@font-face{font-family:GS;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff) format('woff');font-weight:500;font-display:swap}
+:root{--sun:#FFD43B;--sea:#1257E0;--sea-d:#0B3FA8;--ink:#10182B;--coral:#FF6B4A;--sky:#EEF3FF;--mute:#5A6478;--line:#D9DFEC;
+  --bk-bg:#fff;--bk-ink:#10182B;--bk-accent:#1257E0;--bk-on:#fff;--bk-cta:#10182B;--bk-cta-on:#FFD43B;--bk-r:26px;--bk-br:14px;--bk-head:GS}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-gutter:stable}
+body{margin:0;background:#fff;color:var(--ink);font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;--sw-b:72px}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+img{display:block;max-width:100%}
+:focus-visible{outline:3px solid var(--sea);outline-offset:3px}
+.wrap{width:min(100% - 36px,1140px);margin-inline:auto}
+h1,h2,h3,.gs{font-family:GS,'Pretendard Variable',sans-serif;font-weight:700;letter-spacing:-.03em}
+
+.top{position:sticky;top:0;z-index:50;background:var(--sun);transition:box-shadow .2s}
+.top.sc{box-shadow:0 2px 0 var(--ink)}
+.top .wrap{display:flex;align-items:center;height:60px;gap:26px}
+.logo{font-family:GS;font-weight:700;font-size:19px;background:var(--ink);color:var(--sun);padding:7px 12px 5px;border-radius:10px;transform:rotate(-2deg)}
+.top nav{display:none;gap:24px;font-weight:700;font-size:15px}.top nav a{padding:4px 0;border-bottom:2px solid transparent}.top nav a:hover{border-color:var(--ink)}
+.top .r{margin-left:auto;display:flex;gap:8px}
+.chip{height:38px;padding:0 15px;border-radius:99px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;background:#fff;box-shadow:0 0 0 2px var(--ink);transition:transform .12s,box-shadow .12s}
+.chip:hover{transform:translate(-1px,-2px);box-shadow:0 0 0 2px var(--ink),3px 4px 0 var(--ink)}
+.chip.k{background:var(--ink);color:#fff}
+
+/* 첫 화면 */
+.hero{background:var(--sun);padding:22px 0 0;overflow:hidden}
+.hero-g{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+h1{font-size:clamp(34px,8.6vw,68px);line-height:1.12;margin:10px 0 12px;text-wrap:balance}
+h1 span{display:inline-block;background:var(--ink);color:var(--sun);padding:.08em .22em .0em;border-radius:.18em;transform:rotate(-1.5deg)}
+.lede{font-size:clamp(16px,1.8vw,19px);font-weight:500;margin:0 0 20px;max-width:27em}
+.quick{display:grid;gap:8px;background:#fff;border-radius:20px;padding:10px;box-shadow:0 0 0 2px var(--ink),5px 6px 0 var(--ink)}
+.quick label{display:block;padding:8px 12px 6px;border-radius:12px;background:var(--sky)}
+.quick small{display:block;font-size:12px;font-weight:700;color:var(--mute)}
+.quick select,.quick input{width:100%;border:0;background:none;font:inherit;font-weight:700;font-size:16px;color:var(--ink);outline:0;padding:2px 0;height:28px}
+.btn{height:54px;padding:0 24px;border-radius:14px;font-family:GS;font-weight:700;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--ink);color:var(--sun);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(-1px,-2px);box-shadow:3px 4px 0 var(--sea)}.btn:active{transform:none;box-shadow:none}
+.btn.b{background:var(--sea);color:#fff}.btn.b:hover{box-shadow:3px 4px 0 var(--ink)}
+.btn.w{background:#fff;color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.art{margin:6px -18px 0;aspect-ratio:16/10;position:relative}
+.art img{width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+.plane{position:absolute;top:8%;left:-12%;width:44px;animation:fly 16s linear infinite}
+@keyframes fly{to{transform:translate(120vw,-40px)}}
+
+/* 탑승권 */
+.pass-w{background:linear-gradient(var(--sun) 50%,#fff 50%);padding:0 0 10px}
+.pass{display:grid;background:#fff;border-radius:22px;box-shadow:0 0 0 2px var(--ink),6px 7px 0 var(--ink);overflow:hidden}
+.pass .main{padding:20px 20px 16px}
+.route{display:flex;align-items:center;gap:12px;font-family:GS;font-weight:700}
+.route b{font-size:clamp(26px,5vw,40px);letter-spacing:-.02em;line-height:1}.route small{display:block;font-family:'Pretendard Variable';font-size:13px;font-weight:600;color:var(--mute);margin-top:4px}
+.route .ln{flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 12px);position:relative}
+.route .ln svg{position:absolute;left:0;top:-11px;animation:slide 4.5s ease-in-out infinite}
+@keyframes slide{0%{left:0}60%,100%{left:calc(100% - 22px)}}
+.cells{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px;margin-top:18px}
+.cells small{display:block;font-size:12px;font-weight:700;color:var(--mute)}.cells b{font-size:19px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stub{position:relative;border-top:2px dashed var(--ink);background:var(--ink);aspect-ratio:16/9;overflow:hidden}
+.stub::before,.stub::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--ink);z-index:3}
+.stub::before{left:-11px}.stub::after{right:-11px}
+.stub img,.stub iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
+.stub .pl{position:absolute;inset:auto 12px 12px auto;z-index:2;height:44px;padding:0 16px;font-size:14px;border-radius:99px}
+.stub.playing .pl{display:none}
+.stub .tg{position:absolute;left:12px;top:12px;z-index:2;background:var(--coral);color:#fff;font-size:12.5px;font-weight:800;padding:4px 10px;border-radius:99px}
+
+section{padding:64px 0}
+h2{font-size:clamp(26px,4.4vw,42px);line-height:1.18;margin:0 0 8px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 26px;font-weight:500}
+
+/* 하루 고르기 */
+.tabs{display:flex;gap:8px;overflow-x:auto;margin-inline:-18px;padding:4px 18px 12px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;height:44px;padding:0 18px;border-radius:99px;font-weight:700;background:#fff;box-shadow:0 0 0 2px var(--ink);transition:.15s;white-space:nowrap}
+.tabs button.on{background:var(--ink);color:var(--sun)}
+.tl{position:relative;margin:14px 0 0;padding:0}
+.tl li{list-style:none;display:grid;grid-template-columns:54px 1fr;gap:14px;padding-bottom:18px;position:relative;animation:pop .4s backwards}
+.tl li::before{content:"";position:absolute;left:25px;top:28px;bottom:-4px;border-left:2px dashed var(--line)}
+.tl li:last-child::before{display:none}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}}
+.tl time{font-family:GS;font-weight:700;font-size:15px;background:var(--sun);border-radius:8px;height:28px;display:grid;place-items:center;position:relative;z-index:1}
+.tl p{margin:2px 0 0;font-weight:600}.tl p small{display:block;font-weight:500;color:var(--mute);font-size:14px}
+
+/* 표 모양 카드 */
+.tk{display:grid;grid-template-columns:96px 1fr;align-items:stretch;width:100%;text-align:left;background:#fff;border-radius:16px;box-shadow:0 0 0 2px var(--ink);position:relative;transition:transform .18s,box-shadow .18s;overflow:hidden}
+.tk:hover{transform:translate(-2px,-3px) rotate(-.6deg);box-shadow:0 0 0 2px var(--ink),5px 6px 0 var(--sea)}
+.tk .pic{background:#fff;border-right:2px dashed var(--ink);position:relative}
+.tk .pic img{width:100%;height:100%;object-fit:contain;padding:6px;position:absolute;inset:0}
+.tk .tx{padding:12px 14px 12px}
+.tk .cat{font-size:12px;font-weight:800;color:var(--sea)}
+.tk b{display:block;font-family:GS;font-size:17px;line-height:1.3}
+.tk .s{font-size:13.5px;color:var(--mute);display:block;margin:1px 0 8px}
+.tk .p{font-weight:800;font-size:16px}.tk .p small{font-weight:600;color:var(--mute);font-size:12.5px;display:block}
+.tk .tx{padding-right:50px!important}
+.tk .go{position:absolute;right:12px;bottom:12px;width:34px;height:34px;border-radius:50%;background:var(--ink);display:grid;place-items:center;transition:.18s}
+.tk:hover .go{background:var(--sea);transform:rotate(-45deg)}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.tk.plan{grid-template-columns:1fr;background:var(--sun)}.tk.plan .cat{color:var(--ink)}.tk.plan .s{color:var(--ink);opacity:.75;padding-right:40px;margin-bottom:0}
+
+/* 호핑 도장 */
+.stamp-s{background:var(--sky)}
+.stamps{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 8px}
+.st{width:calc(25% - 6px)}
+.st{display:grid;justify-items:center;gap:6px;font-weight:700;font-size:13px;color:var(--mute)}
+.st i{font-style:normal;width:100%;max-width:92px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;align-content:center;border:2px dashed #B9C3DA;color:#9AA5BF;transition:transform .25s cubic-bezier(.2,1.6,.4,1);background:#fff}
+.st i b{font-family:GS;font-size:26px;line-height:1}.st i em{font-style:normal;font-size:11.5px;font-weight:800}
+.st.good i{border:3px solid var(--sea);color:var(--sea);transform:rotate(-8deg);box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px var(--sea)}
+.st.mid i{border:2px solid #C9A100;color:#9A7B00}
+.st:hover i{transform:rotate(0) scale(1.06)}
+.st.on i{background:var(--sun);color:var(--ink);border-color:var(--ink);box-shadow:3px 4px 0 var(--ink);transform:rotate(-4deg) scale(1.06)}
+.st.on{color:var(--ink)}
+.verdict{margin-top:22px;background:#fff;border-radius:18px;box-shadow:0 0 0 2px var(--ink);padding:16px 18px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.verdict p{margin:0;color:var(--mute);font-weight:500}.verdict strong{display:block;color:var(--ink);font-family:GS;font-size:19px}
+
+/* 환전 영수증 */
+.duo{display:grid;gap:36px;align-items:start;grid-template-columns:minmax(0,1fr)}
+.rcpt{background:#fff;padding:24px 22px 34px;box-shadow:0 0 0 2px var(--ink);border-radius:16px 16px 0 0;position:relative;max-width:440px}
+.rcpt::after{content:"";position:absolute;left:-2px;right:-2px;bottom:-10px;height:12px;background:linear-gradient(135deg,var(--ink) 25%,transparent 25%) 0 0/16px 12px,linear-gradient(225deg,var(--ink) 25%,transparent 25%) 0 0/16px 12px}
+.rcpt h3{margin:0;font-size:20px}.rcpt .at{font-size:13px;color:var(--mute);font-weight:600}
+.fx-in{display:flex;align-items:baseline;gap:6px;border-bottom:2px solid var(--ink);margin:14px 0 12px;padding-bottom:4px}
+.fx-in span{font-family:GS;font-size:30px;color:var(--sea)}
+.fx-in input{flex:1;min-width:0;width:100%;border:0;outline:0;background:none;font-family:GS;font-weight:700;font-size:42px;color:var(--ink);letter-spacing:-.02em}
+.fxc{display:flex;gap:8px;margin-bottom:10px}
+.fxc button{flex:1;height:42px;border-radius:99px;font-weight:700;box-shadow:0 0 0 2px var(--ink);transition:.15s}.fxc button.on{background:var(--sun)}
+.fxo{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0;border-bottom:2px dashed var(--line);font-weight:600;color:var(--mute)}
+.fxo b{font-size:22px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}.fxo i{font-style:normal;font-size:13px;margin-left:4px}
+.how{counter-reset:h;padding:0;margin:20px 0 22px}
+.how li{list-style:none;counter-increment:h;display:grid;grid-template-columns:44px 1fr;gap:12px;padding:12px 0}
+.how li::before{content:counter(h);font-family:GS;font-weight:700;width:44px;height:44px;border-radius:50%;background:var(--sun);display:grid;place-items:center;box-shadow:0 0 0 2px var(--ink)}
+.how b{display:block;font-family:GS}.how span{color:var(--mute);font-size:15px}
+
+footer{background:var(--ink);color:#B7C0D6;padding:38px 0 120px;font-size:13.5px}footer b{color:var(--sun);font-family:GS}
+.dock{position:fixed;inset:auto 0 0;z-index:60;display:grid;grid-template-columns:auto 1fr;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:2px solid var(--ink)}
+.dock .btn{height:50px}
+
+@media(min-width:900px){
+  body{--sw-b:0px}.dock{display:none}
+  .top .wrap{height:70px}.top nav{display:flex}
+  .hero{padding-top:36px}
+  .hero-g{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:30px}
+  .quick{grid-template-columns:1.3fr 1fr auto}
+  .art{margin:0 -60px 0 0;aspect-ratio:4/3}
+  .pass{grid-template-columns:1fr 360px}
+  .stub{border-top:0;border-left:2px dashed var(--ink);aspect-ratio:auto;min-height:210px}
+  .stub::before{left:-11px;top:-11px}.stub::after{left:-11px;right:auto;top:auto;bottom:-11px}
+  .pass .main{padding:28px 32px}
+  .cells{grid-template-columns:repeat(6,1fr)}.cells b{font-size:22px}
+  section{padding:96px 0}
+  .day-g{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start}
+  .tabs{flex-wrap:wrap;margin:0;padding:4px 0 12px;overflow:visible}
+  .grid{grid-template-columns:repeat(3,1fr);gap:18px}
+  .tk{grid-template-columns:118px 1fr}.tk .tx{padding:16px 16px 16px}
+  .stamps{gap:14px}.st{width:calc(100%/7 - 12px)}
+  .duo{grid-template-columns:400px minmax(0,1fr);gap:80px}
+  footer{padding-bottom:60px}
+}
+@media(prefers-reduced-motion:reduce){.plane,.route .ln svg,.tl li{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top" id="top"><div class="wrap">
+  <a class="logo" href="#">TOVI</a>
+  <nav aria-label="주 메뉴"><a href="#day">하루 고르기</a><a href="#hop">호핑 좋은 날</a><a href="#goods">차량·투어</a><a href="#fx">환전</a></nav>
+  <div class="r"><a class="chip" href="#" data-soon>예약 확인</a><a class="chip k" href="#" data-kakao>상담</a></div>
+</div></header>
+
+<main>
+<section class="hero"><div class="wrap hero-g">
+  <div>
+    <h1>나트랑, 내리는<br>순간부터 <span>편하게</span></h1>
+    <p class="lede">공항 픽업, 렌트카, 호핑투어를 현지에서 직접 운영합니다. 날짜만 고르면 예약 접수까지 1분이면 됩니다.</p>
+    <form class="quick" id="quick">
+      <label><small>무엇을</small><select id="q-p" aria-label="상품"></select></label>
+      <label><small>언제</small><input type="date" id="q-d" aria-label="이용일"></label>
+      <button class="btn">예약하기</button>
+    </form>
+  </div>
+  <div class="art"><img id="art" src="" alt="나트랑 만 풍경 그림">
+    <svg class="plane" viewBox="0 0 24 24" fill="#10182B" aria-hidden="true"><path d="M2 13l20-8-6 16-4-6.500z"/></svg></div>
+</div></section>
+
+<div class="pass-w"><div class="wrap">
+  <div class="pass">
+    <div class="main">
+      <div class="route"><div><b>인천</b><small>한국 <span data-clock="kr"></span></small></div>
+        <div class="ln"><svg width="22" height="22" viewBox="0 0 24 24" fill="#1257E0" aria-hidden="true"><path d="M2 13l20-8-6 16-4-6.500z"/></svg></div>
+        <div style="text-align:right"><b>나트랑</b><small>현지 <span data-clock="vn"></span></small></div></div>
+      <div class="cells">
+        <div><small>기온</small><b><span data-now="t">–</span>°</b></div>
+        <div><small>날씨</small><b data-now="sky">–</b></div>
+        <div><small>파도</small><b><span data-now="wave">–</span>m</b></div>
+        <div><small>바람</small><b><span data-now="wind">–</span>km/h</b></div>
+        <div><small>수온</small><b><span data-now="sea">–</span>°</b></div>
+        <div><small>일몰</small><b data-now="sunset">–</b></div>
+      </div>
+    </div>
+    <div class="stub" data-live>
+      <img id="cam" src="" alt="나트랑 혼총 해변 실시간 화면"><span class="tg">실시간 바다</span>
+      <button class="btn w pl" data-play>재생</button>
+    </div>
+  </div>
+</div></div>
+
+<section id="day"><div class="wrap day-g">
+  <div>
+    <h2>어떤 날을<br>준비할까요</h2>
+    <p class="sub">날을 고르면 그날의 흐름과 예약할 것이 보입니다.</p>
+    <div class="tabs" id="tabs" role="tablist"></div>
+  </div>
+  <ol class="tl" id="tl"></ol>
+</div></section>
+
+<section class="stamp-s" id="hop"><div class="wrap">
+  <h2>호핑 가기 좋은 날에<br>도장을 찍어 뒀어요</h2>
+  <p class="sub">파도와 바람 예보로 계산한 10점 만점 점수입니다.</p>
+  <div class="stamps" id="stamps"></div>
+  <div class="verdict" id="verdict"><p>예보를 불러오는 중입니다.</p></div>
+</div></section>
+
+<section id="goods"><div class="wrap">
+  <h2>차량과 투어</h2>
+  <p class="sub">표를 누르면 바로 예약 접수 창이 열립니다.</p>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<section id="fx" style="padding-top:0"><div class="wrap duo">
+  <div class="rcpt">
+    <h3>환전 계산</h3><span class="at" data-fx-at>오늘 환율</span>
+    <label class="fx-in"><span>$</span><input data-fx-in inputmode="decimal" value="100" aria-label="달러 금액"></label>
+    <div class="fxc"><button data-fx-chip="100">$100</button><button data-fx-chip="200">$200</button><button data-fx-chip="300">$300</button></div>
+    <div class="fxo"><span>베트남 동</span><span><b data-fx-out="VND"></b><i>동</i></span></div>
+    <div class="fxo"><span>한국 원</span><span><b data-fx-out="KRW"></b><i>원</i></span></div>
+    <div class="fxo"><span>러시아 루블</span><span><b data-fx-out="RUB"></b><i>루블</i></span></div>
+  </div>
+  <div>
+    <h2>예약은 홈페이지에서,<br>상담은 카카오톡으로</h2>
+    <ol class="how">
+      <li><div><b>예약 접수</b><span>날짜와 인원을 고르고 홈페이지에서 바로 접수합니다.</span></div></li>
+      <li><div><b>현지 확인</b><span>나트랑 담당자가 차량과 좌석을 확인합니다.</span></div></li>
+      <li><div><b>확정 안내</b><span>확정되면 결제 방법을 알려 드립니다. 그 전에는 결제하지 않습니다.</span></div></li>
+    </ol>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-book="pickup">예약하기</button><button class="btn w" data-kakao>카카오톡 상담</button><button class="btn w" data-soon>내 여행 일정 만들기</button></div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap"><b>TOVI 나트랑</b><br>상호, 대표자, 사업자등록번호, 관광사업 등록번호, 주소, 연락처는 사업자 등록 후 이 자리에 표시됩니다. 표시 가격은 화면 확인용 예시입니다.</div></footer>
+<div class="dock"><button class="btn w" data-kakao>상담</button><button class="btn" data-book="pickup">예약하기</button></div>
+
+<script src="common.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const IL={pickup:'img/b-pickup.webp',hop:'img/b-hop.webp',rent:'img/b-rent.webp',city:'img/b-city.webp',sending:'img/b-sending.webp'};
+const arrow='<span class="go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>';
+const ticket=(id,date)=>{const p=NT.P(id);return `<button class="tk" data-book="${id}"${date?` data-date="${date}"`:''}><span class="pic"><img src="${IL[id]}" alt="" loading="lazy" onerror="this.onerror=null;this.src=NT.PH['${p.ph}']"></span>
+  <span class="tx"><span class="cat">${p.cat}</span><b>${p.name}</b><span class="s">${p.sub}</span><span class="p">${NT.won(p.from)}부터<small>${p.unit} 기준</small></span></span>${arrow}</button>`};
+$('#cam').src=NT.PH.live;$('#cam').onerror=function(){this.onerror=null;this.src=NT.PH.coast};
+$('#art').onerror=function(){this.onerror=null;this.src=NT.PH.coast};$('#art').src='img/b-hero.webp';
+addEventListener('scroll',()=>$('#top').classList.toggle('sc',scrollY>10),{passive:true});
+
+/* 빠른 예약 */
+$('#q-p').innerHTML=NT.PRODUCTS.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+$('#q-d').min=NT.iso(new Date());
+$('#quick').onsubmit=e=>{e.preventDefault();NT.book($('#q-p').value,$('#q-d').value)};
+
+/* 하루 고르기 */
+const DAYS=[
+ ['도착하는 날',[['15:00','깜란 공항 도착','입국 심사와 짐 찾기까지 약 40분'],['T','pickup'],['16:30','호텔 체크인','시내 호텔 기준 약 45분 이동'],['18:30','해변 산책과 저녁','첫날은 가볍게']]],
+ ['바다 나가는 날',[['08:30','호텔 로비에서 출발','수영복은 안에 입고 나오세요'],['T','hop'],['16:00','호텔 도착','씻고 쉬는 시간'],['19:00','야시장 구경','걸어서 다녀올 거리']]],
+ ['시내 도는 날',[['09:00','오전 반나절',''],['T','city'],['14:00','오후는 마음대로','마트, 마사지, 카페를 한 번에'],['T','rent']]],
+ ['돌아가는 날',[['11:00','체크아웃','짐은 차에 싣고 움직이면 편합니다'],['T','sending'],['14:00','깜란 공항 도착','출발 3시간 전 도착을 권합니다']]]
+];
+function showDay(i){document.querySelectorAll('#tabs button').forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-selected',i===j)});
+  $('#tl').innerHTML=DAYS[i][1].map((r,k)=>r[0]==='T'?`<li style="animation-delay:${k*70}ms"><span></span>${ticket(r[1])}</li>`:`<li style="animation-delay:${k*70}ms"><time>${r[0]}</time><p>${r[1]}<small>${r[2]}</small></p></li>`).join('')}
+$('#tabs').innerHTML=DAYS.map((d,i)=>`<button role="tab" data-i="${i}">${d[0]}</button>`).join('');
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)showDay(+b.dataset.i)};
+showDay(0);
+
+$('#grid').innerHTML=NT.PRODUCTS.map(p=>ticket(p.id)).join('')+`<button class="tk plan" data-soon><span class="tx"><span class="cat">무료</span><b>내 여행 일정 만들기</b><span class="s">날짜만 넣으면 일정표가 생기고, 예약한 차량과 투어가 자동으로 들어갑니다</span></span>${arrow}</button>`;
+
+/* 호핑 도장 */
+function pick(i){const d=NT.fc[i];document.querySelectorAll('.st').forEach((e,j)=>e.classList.toggle('on',i===j));
+  $('#verdict').innerHTML=`<p><strong>${NT.md(d.date)} (${NT.dow(d.date)}) 호핑 지수 ${d.s}점, ${NT.hopWord(d.s)}</strong>${d.sky}, 파도 ${d.wave.toFixed(1)}m, 바람 ${d.wind}km/h, 비 올 확률 ${d.rain}%</p>
+  ${d.s>=3?`<button class="btn b" data-book="hop" data-date="${d.date}">이 날 호핑 예약</button>`:`<button class="btn w" data-book="city" data-date="${d.date}">이 날은 시내 투어</button>`}`}
+NT.on(()=>{
+  if(!NT.fc.length){$('#verdict').innerHTML='<p>예보를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.</p>';return}
+  $('#stamps').innerHTML=NT.fc.map((d,i)=>`<button class="st ${NT.hopCls(d.s)}" data-i="${i}" aria-label="${NT.md(d.date)} 호핑 지수 ${d.s}점"><i><b>${d.s}</b><em>${NT.hopWord(d.s)}</em></i>${NT.md(d.date)} ${i?NT.dow(d.date):'오늘'}</button>`).join('');
+  $('#stamps').onclick=e=>{const b=e.target.closest('.st');if(b)pick(+b.dataset.i)};
+  pick(NT.fc.indexOf(NT.best()));
+});
+</script>
+</body>
+</html>
