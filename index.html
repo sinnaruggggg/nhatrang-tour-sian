@@ -111,8 +111,9 @@ main.pgin{animation:pg .22s ease-out}
 /* 환전 */
 .fx{padding:18px 16px 12px}
 .fx-in{display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--navy);padding-bottom:6px;cursor:text}
-.fx-in span{font-size:15px;font-weight:600;color:var(--mute);white-space:nowrap}
-.fx-in input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:34px;font-weight:700;letter-spacing:-.02em;text-align:right}
+.fx-in span{flex:1;font-size:15px;font-weight:600;color:var(--mute);white-space:nowrap}
+.fx-in b{font-size:26px;font-weight:700;color:var(--mute);margin-right:-6px}
+.fx-in input{flex:none;width:3.3ch;max-width:60%;min-width:0;border:0;outline:0;background:none;font-size:34px;font-weight:700;letter-spacing:-.02em;text-align:right}
 .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}
 .chip{height:42px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--line2);font-weight:600;text-align:center;transition:background .15s,color .15s}
 .chip:hover{background:var(--bg2)}
@@ -671,8 +672,8 @@ function vNow(){
       <section class="sec pad" id="sec-fx">
         <div class="sec-h"><h2>환전 계산</h2><span class="xs mute" id="fx-at"></span></div>
         <div class="fx card">
-          <label class="fx-in"><span>미국 달러 (USD)</span><input id="usd" inputmode="decimal" value="100" aria-label="달러 금액" autocomplete="off"></label>
-          <div class="chips" id="chips">${[100,200,300].map(v=>`<button class="chip" data-v="${v}">${v}달러</button>`).join('')}</div>
+          <label class="fx-in"><span>미국 달러 (USD)</span><b aria-hidden="true">$</b><input id="usd" inputmode="decimal" value="100" aria-label="달러 금액" autocomplete="off"></label>
+          <div class="chips" id="chips">${[100,200,300].map(v=>`<button class="chip" data-v="${v}">$${v}</button>`).join('')}</div>
           <table><tr><td>베트남 동</td><td id="o-vnd"></td></tr><tr><td>한국 원</td><td id="o-krw"></td></tr><tr><td>러시아 루블</td><td id="o-rub"></td></tr></table>
         </div>
       </section>
@@ -725,6 +726,7 @@ function paintFx(){
   const v=parseFloat(($('#usd').value||'0').replace(/[^0-9.]/g,''))||0;
   const f=(n,u)=>Math.round(n).toLocaleString('ko-KR')+`<small>${u}</small>`;
   $('#o-vnd').innerHTML=f(v*RATE.VND,'동');$('#o-krw').innerHTML=f(v*RATE.KRW,'원');$('#o-rub').innerHTML=f(v*RATE.RUB,'루블');
+  $('#usd').style.width=(Math.max(1,$('#usd').value.length)+.3)+'ch';
   $$('.chip').forEach(c=>c.classList.toggle('on',+c.dataset.v===v));
   $('#fx-at').textContent=RATE_AT||'';
 }
