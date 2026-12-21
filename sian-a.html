@@ -35,7 +35,7 @@ img{display:block;max-width:100%}
 @keyframes drift{from{transform:scale(1.04)}to{transform:scale(1.14) translateX(-1.5%)}}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(4,32,47,.92) 0,rgba(4,32,47,.6) 9%,rgba(4,32,47,.05) 30%,rgba(4,32,47,.35) 58%,var(--abyss) 100%);transition:opacity .5s}
 .hero.playing::after{opacity:.55;pointer-events:none}
-.hero.playing iframe{z-index:-2}.hero.playing .play{display:none}
+.hero iframe{inset:auto;left:50%;top:50%;width:max(100%,177.78svh);height:max(100%,56.25vw);transform:translate(-50%,-50%);pointer-events:none}.hero.playing .play{display:none}
 .hero-in{padding:0 0 26px}
 .on-air{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;background:rgba(4,32,47,.55);backdrop-filter:blur(8px);padding:7px 13px;border-radius:99px}
 .on-air i{width:8px;height:8px;border-radius:50%;background:#FF4D4D;animation:blink 1.6s infinite}
@@ -232,7 +232,7 @@ footer b{color:var(--foam)}
 
 <div class="dock"><button class="btn k" data-kakao>상담</button><button class="btn c" data-book="pickup">예약하기</button></div>
 
-<script src="common.js"></script>
+<script src="common.js?v=3"></script>
 <script>
 const $=s=>document.querySelector(s);
 $('#hero-img').src=NT.PH.live;$('#hero-img').onerror=function(){this.onerror=null;this.src=NT.PH.coast};

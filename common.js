@@ -127,13 +127,16 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-kakao]')){e.preventDefault();NT.toast('카카오톡 채널 상담으로 연결됩니다 (채널 개설 후)');return}
   if(e.target.closest('[data-soon]')){e.preventDefault();NT.toast('시안에서는 열리지 않는 화면입니다');return}
   const pl=e.target.closest('[data-play]');if(pl){const l=pl.closest('[data-live]');if(l&&!l.querySelector('iframe')){l.classList.add('playing');
-    l.insertAdjacentHTML('beforeend','<iframe src="https://www.youtube-nocookie.com/embed/n8lmPY3dEfA?autoplay=1&mute=1&playsinline=1" allow="autoplay; encrypted-media" allowfullscreen title="나트랑 실시간 바다"></iframe>')}}
+    l.insertAdjacentHTML('beforeend','<iframe src="https://www.youtube-nocookie.com/embed/n8lmPY3dEfA?autoplay=1&mute=1&playsinline=1&controls=0&rel=0&modestbranding=1&iv_load_policy=3" allow="autoplay; encrypted-media" allowfullscreen title="나트랑 실시간 바다"></iframe>');
+    const f=l.querySelector('iframe'),nudge=()=>{f.style.width='calc(100% - 1px)';requestAnimationFrame(()=>requestAnimationFrame(()=>f.style.width=''))};
+    f.addEventListener('load',()=>{nudge();setTimeout(nudge,1200)});if(window.ResizeObserver)new ResizeObserver(nudge).observe(l)}}
   const c=e.target.closest('[data-fx-chip]');if(c){$('[data-fx-in]').value=c.dataset.fxChip;paintFx()}
 });
 document.addEventListener('input',e=>{if(e.target.matches('[data-fx-in]'))paintFx()});
 
 /* 공통 모양: 예약 창, 알림, 시안 전환 (색과 글꼴은 각 시안의 --bk-* 값을 따른다) */
 const css=`
+[data-live].playing{background:#000}[data-live].playing>img{visibility:hidden}
 #nt-toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,12px);background:#101820;color:#fff;font-size:14px;font-weight:600;padding:11px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:.25s;z-index:300;max-width:88vw;text-align:center}
 #nt-toast.on{opacity:1;transform:translate(-50%,0)}
 .nt-flash{animation:ntf .5s}@keyframes ntf{from{opacity:.25}}
