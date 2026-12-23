@@ -52,7 +52,7 @@ function gallery(k){const x=PL[k],P=infoOf(k).ph||[];
   if(!P.length)return `<div class="pg none"><span>${stk(x.s)}</span></div>`;
   return `<div class="pg"><div class="pg-s" tabindex="0" aria-label="${x.n} 사진 ${P.length}장">${P.map((p,i)=>`<button data-ph="${i}" aria-label="${esc(p.c)} 크게 보기"><img src="img/p/${p.f}" alt="${esc(p.c)}" style="object-position:${p.pos||'50% 50%'}" ${i?'loading="lazy"':''} draggable="false"></button>`).join('')}</div>
     <span class="pg-k">${stk(x.s)}</span>${P.length>1?`<button class="pg-n a" aria-label="앞 사진">${ic('<path d="M15 5l-7 7 7 7"/>',18,2.8)}</button><button class="pg-n b" aria-label="다음 사진">${ic('<path d="M9 5l7 7-7 7"/>',18,2.8)}</button>`:''}
-    <p class="pg-c"><b></b><a target="_blank" rel="noopener"></a><i></i></p></div>${P.length>1?`<div class="pg-t">${P.map((p,i)=>`<button data-th="${i}" aria-label="${i+1}번째 사진 보기"><img src="img/p/${p.f}" alt="" loading="lazy" draggable="false"></button>`).join('')}</div>`:''}`}
+    <p class="pg-c"><b></b><a target="_blank" rel="noopener"></a><i></i></p></div>${P.length>1?`<div class="pg-t">${P.map((p,i)=>`<button data-th="${i}" aria-label="${i+1}번째 사진 보기"><img src="img/p/t/${p.f}" alt="" draggable="false"></button>`).join('')}</div>`:''}`}
 /* 여는 시간과 요금은 사진 바로 아래에 둔다. 사진이 적은 곳은 알아 둘 점도 함께 두어 자리가 비지 않게 한다 */
 const fewPh=k=>(infoOf(k).ph||[]).length<2;
 const facts=k=>{const f=infoOf(k),r=[['여는 시간',f.hours],['요금',f.fee],...(fewPh(k)?[['알아 둘 점',f.warn],['잘 맞는 여행',f.good]]:[])].filter(x=>x[1]);return r.length?`<dl class="fac">${r.map(([t,v])=>`<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>`:''};
