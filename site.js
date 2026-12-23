@@ -471,7 +471,7 @@ function vOrder(arg){
     if(bad.length){$(bad[0]).scrollIntoView({block:'center',behavior:'smooth'});toast('빠진 항목을 확인해 주세요');return}
     const d=new Date();
     const b={...o,id:uid(),no:`NT${String(d.getFullYear()).slice(2)}${pad(d.getMonth()+1)}${pad(d.getDate())}-${Math.random().toString(36).slice(2,6).toUpperCase()}`,status:'wait',price:priceOf(p,o),at:Date.now()};
-    delete b.agree; S.bookings.push(b); S.me={name:o.name,ctype:o.ctype,contact:o.contact};
+    delete b.agree; HIST.length=0; S.bookings.push(b); S.me={name:o.name,ctype:o.ctype,contact:o.contact};
     const day=S.trip?.days.find(x=>x.date===b.date);
     if(day){day.items.push({id:uid(),time:b.time,title:p.name,memo:b.hotel||'',bid:b.id});sortDay(day)}
     save(); O=null; history.replaceState(null,'','#/done/'+b.id); render();
@@ -508,103 +508,7 @@ function vBooking(id){
   $('#k-copy').onclick=()=>copy(textOf(b)).then(ok=>toast(ok?'접수 내용을 복사했습니다':'복사하지 못했습니다'));
   if($('#k-ok'))$('#k-ok').onclick=()=>{b.status='ok';save();render();toast('확정 상태로 바꿨습니다')};
   if($('#k-cancel'))$('#k-cancel').onclick=()=>ask('예약을 취소할까요?',`${p.name}, ${mdw(b.date)}. 확정된 예약은 취소·환불 규정이 적용됩니다.`,'예약 취소',()=>{b.status='cancel';
-    S.trip?.days.forEach(d=>d.items=d.items.filter(i=>i.bid!==b.id));save();render();toast('예약을 취소했습니다')});
-}
-
-/* ───────── 내 여행 ───────── */
-const sortDay=d=>d.items.sort((a,b)=>a.time.localeCompare(b.time));
-const itemCost=it=>{const b=it.bid&&bookingOf(it.bid);return b?(live(b)?b.price:0):(+it.cost||0)};
-function makeDays(a,b,old=[]){const days=[];for(let d=a,i=0;d<=b&&i<30;d=addDays(d,1),i++)days.push({date:d,items:old[i]?.items||[],note:old[i]?.note||''});return days}
-function tripForm(t){const s=t?.start||addDays(today(),14);
-  return `<div class="g2"><div class="f"><label for="s-start">가는 날</label><input class="in" type="date" id="s-start" value="${s}"></div><div class="f"><label for="s-end">오는 날</label><input class="in" type="date" id="s-end" value="${t?.end||addDays(s,4)}"></div></div>
-    <div class="f"><span>인원</span><div class="cnt" style="padding:0;border:0"><div><small>함께 가는 사람 모두</small></div><div class="stp"><button type="button" id="s-m" aria-label="인원 줄이기">−</button><output id="s-people">${t?.people||2}</output><button type="button" id="s-p" aria-label="인원 늘리기">+</button></div></div></div>
-    <div class="f"><label for="s-hotel">숙소 <span class="mute" style="font-weight:500">(선택)</span></label><input class="in" id="s-hotel" value="${esc(t?.hotel||'')}" placeholder="호텔 이름" autocomplete="off"></div>
-    <button class="btn full" id="s-go" style="margin-top:4px">${t?'저장':'일정 만들기'}</button>`}
-function bindTripForm(t){
-  const out=$('#s-people'); $('#s-m').onclick=()=>out.textContent=Math.max(1,+out.textContent-1); $('#s-p').onclick=()=>out.textContent=Math.min(20,+out.textContent+1);
-  $('#s-start').onchange=()=>{if($('#s-end').value<$('#s-start').value)$('#s-end').value=addDays($('#s-start').value,4)};
-  $('#s-go').onclick=()=>{const a=$('#s-start').value,b=$('#s-end').value;
-    if(!a||!b||b<a){toast('오는 날이 가는 날보다 빠릅니다');return}
-    if(diff(b,a)>29){toast('여행 기간은 30일까지 만들 수 있습니다');return}
-    const old=t?t.days:[], n=diff(b,a)+1, lost=old.slice(n).some(d=>d.items.length);
-    const apply=()=>{S.trip={start:a,end:b,people:+out.textContent,hotel:$('#s-hotel').value.trim(),days:makeDays(a,b,old)};S.day=Math.min(S.day,n-1);save();closeSheet();render()};
-    if(lost)ask('일정이 줄어듭니다','줄어든 날짜에 넣어 둔 일정은 지워집니다.','그대로 저장',apply); else apply()};
-}
-function vTrip(){
-  const t=S.trip;
-  if(!t){$('#main').innerHTML=`<div class="band tf-band"><div class="wrap tf">
-      <div><h1>내 여행</h1><p>날짜를 넣으면 날짜별 일정표가 만들어집니다. 예약한 차량과 투어도 여기에 함께 보입니다.</p>
-        <ul class="ul ink"><li>날짜별로 시간, 장소, 예상 비용 정리</li><li>예약한 차량·투어가 일정에 자동으로 들어감</li><li>주소 하나로 동행과 일정 공유</li><li>다녀온 날의 기록 남기기</li></ul>
-        <div class="tf-pic">${art('trip','여행 준비물 그림')}</div></div>
-      <div class="tf-form"><h2>여행 날짜 정하기</h2>${tripForm()}</div>
-    </div></div>`;
-    bindTripForm();return}
-  if(S.day>=t.days.length)S.day=0;
-  const n=t.days.length, d=t.days[S.day], td=today();
-  const fc=FC.find(f=>f.date===d.date);
-  const dayTot=d.items.reduce((a,i)=>a+itemCost(i),0), allTot=t.days.reduce((a,x)=>a+x.items.reduce((s,i)=>s+itemCost(i),0),0);
-  const nItems=t.days.reduce((a,x)=>a+x.items.length,0), nBook=t.days.reduce((a,x)=>a+x.items.filter(i=>i.bid).length,0);
-  $('#main').innerHTML=`${band(`나트랑 ${n-1}박 ${n}일`,`${full(t.start)} ~ ${mdw(t.end)}, ${t.people}명${t.hotel?', '+esc(t.hotel):''}`,`<span class="dday">${tripState(t)}</span>`,`<div class="band-acts"><button class="btn w s" id="t-edit">날짜·인원 수정</button><button class="btn w s" id="t-share">일정 공유</button></div>`)}
-  <div class="wrap"><div class="cols" style="padding-top:22px"><div>
-      <div class="days" role="tablist">${t.days.map((x,i)=>`<button class="day ${i===S.day?'on':''}" role="tab" aria-selected="${i===S.day}" data-i="${i}"><small>${i+1}일차</small><b>${md(x.date)}</b>${dow(x.date)}${x.items.length?'<i></i>':''}</button>`).join('')}</div>
-      <div class="its" id="tl">${d.items.length?d.items.map((it,k)=>{const b=it.bid&&bookingOf(it.bid),c=itemCost(it);return `<button class="it" data-it="${it.id}" style="animation-delay:${k*50}ms"><time>${it.time}</time><span><b>${esc(it.title)}</b>${it.memo?`<p>${esc(it.memo)}</p>`:''}${b||c?`<span class="row2">${b?`<span class="sb ${b.status}">${ST[b.status]}</span>`:''}${c?`<span class="won">${won(c)}</span>`:''}</span>`:''}</span>${chev}</button>`}).join('')
-        :`<div class="empty"><b>${mdw(d.date)} 일정이 비어 있습니다</b>가고 싶은 곳이나 예약할 상품을 넣어 보세요.</div>`}</div>
-      <div class="acts"><button class="btn w" id="t-add">일정 추가</button><button class="btn" id="t-prod">차량·투어 담기</button></div>
-      ${d.date<=td?`<div class="sec-h" style="margin-top:34px"><h2>이 날의 기록</h2><span class="xs mute" id="n-st"></span></div><textarea class="in" id="t-note" style="height:130px" placeholder="다녀온 곳, 맛있었던 것, 다음에 올 때 기억할 것">${esc(d.note||'')}</textarea>`:''}
-    </div>
-    <aside>
-      <div class="side-box"><h3>예상 비용</h3>
-        <div class="kv"><span>${S.day+1}일차 ${mdw(d.date)}</span><b>${won(dayTot)}</b></div>
-        <div class="kv"><span>여행 전체 일정</span><b>${nItems}개${nBook?`, 예약 ${nBook}건`:''}</b></div>
-        <div class="kv big"><span>여행 전체</span><b>${won(allTot)}</b></div></div>
-      <div class="side-box"><h3>${mdw(d.date)} 날씨</h3>
-        ${fc?`<div class="kv"><span>하늘</span><b>${fc.sky}</b></div><div class="kv"><span>기온</span><b>${fc.lo}° / ${fc.hi}°</b></div><div class="kv"><span>비 올 확률</span><b>${fc.rain}%</b></div><div class="kv"><span>파도</span><b>${fc.wave.toFixed(1)}m</b></div><div class="kv"><span>호핑 지수</span><b>${fc.s}점 <span class="tag ${hopCls(fc.s)}">${hopWord(fc.s)}</span></b></div>`
-          :`<p class="mute sm">예보는 오늘부터 7일 뒤까지만 나옵니다. 여행이 가까워지면 이 자리에 표시됩니다.</p>`}</div>
-      <p style="margin-top:20px;text-align:center"><button class="tlink bad" id="t-del">이 여행 지우기</button></p>
-    </aside></div>
-  </div>`;
-  $('.days').onclick=e=>{const b=e.target.closest('.day');if(b){S.day=+b.dataset.i;save();render()}};
-  const on=$('.day.on'), ds=$('.days'); if(on)ds.scrollLeft=on.offsetLeft-ds.clientWidth/2+on.clientWidth/2;
-  $('#t-edit').onclick=()=>{openSheet('날짜·인원 수정',tripForm(t));bindTripForm(t)};
-  $('#t-share').onclick=shareTrip;
-  $('#t-add').onclick=()=>editItem(d);
-  $('#t-prod').onclick=()=>{const ok=d.date>today();
-    openSheet(`${mdw(d.date)}에 담기`,ok?`<div class="rows">${PRODUCTS.map(p=>`<a class="row" href="#/order/${p.id}/${d.date}"><span class="pic">${art(p.id)}</span><span class="tx"><b>${p.name}</b><span>${won(p.from)}부터</span></span>${chev}</a>`).join('')}</div>`:`<p class="mute">지난 날짜와 오늘은 예약할 수 없습니다. 내일 이후 날짜를 골라 주세요.</p>`)};
-  $('#tl').onclick=e=>{const b=e.target.closest('[data-it]');if(!b)return;const it=d.items.find(x=>x.id===b.dataset.it);if(it.bid&&bookingOf(it.bid))go('#/b/'+it.bid);else editItem(d,it)};
-  if($('#t-note'))$('#t-note').oninput=e=>{d.note=e.target.value;save();$('#n-st').textContent='저장됨'};
-  $('#t-del').onclick=()=>ask('이 여행을 지울까요?','일정과 기록이 모두 지워집니다. 예약 내역은 예약 확인에 남습니다.','지우기',()=>{S.trip=null;S.day=0;save();render()});
-}
-function editItem(day,it){
-  openSheet(it?'일정 수정':`${mdw(day.date)} 일정 추가`,`<div class="g2"><div class="f"><label for="e-time">시간</label><input class="in" type="time" id="e-time" value="${it?.time||'12:00'}"></div><div class="f"><label for="e-cost">예상 비용 (원)</label><input class="in" id="e-cost" inputmode="numeric" value="${it?.cost||''}" placeholder="선택"></div></div>
-    <div class="f" id="f-title"><label for="e-title">할 일</label><input class="in" id="e-title" value="${esc(it?.title||'')}" placeholder="예: 저녁 식사" maxlength="40"><em>할 일을 적어 주세요.</em></div>
-    <div class="f"><label for="e-memo">메모</label><textarea class="in" id="e-memo" placeholder="장소, 준비물" maxlength="200">${esc(it?.memo||'')}</textarea></div>
-    <button class="btn full" id="e-save">저장</button>${it?'<p style="text-align:center;margin-top:14px"><button class="tlink bad" id="e-del">이 일정 삭제</button></p>':''}`);
-  $('#e-save').onclick=()=>{const title=$('#e-title').value.trim();$('#f-title').classList.toggle('err',!title);if(!title)return;
-    const v={time:$('#e-time').value||'12:00',title,memo:$('#e-memo').value.trim(),cost:+$('#e-cost').value.replace(/[^0-9]/g,'')||0};
-    if(it)Object.assign(it,v);else day.items.push({id:uid(),...v});sortDay(day);save();closeSheet();render()};
-  if(it)$('#e-del').onclick=()=>{day.items=day.items.filter(x=>x!==it);save();closeSheet();render()};
-}
-/* 공유: 일정만 주소에 담음 (예약자 정보, 기록은 빼고) */
-const b64e=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-const b64d=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
-function shareTrip(){const t=S.trip;
-  const url=location.origin+location.pathname+'#/share/'+b64e({s:t.start,e:t.end,p:t.people,d:t.days.map(d=>d.items.map(i=>[i.time,i.title,i.memo||'',itemCost(i)]))});
-  if(navigator.share&&!wide())navigator.share({title:`나트랑 ${t.days.length-1}박 ${t.days.length}일 일정`,url}).catch(()=>{});
-  else copy(url).then(ok=>{if(ok){toast('일정 주소를 복사했습니다');return}
-    openSheet('일정 주소',`<p class="mute sm" style="margin-bottom:12px">아래 주소를 길게 눌러 복사한 뒤 동행에게 보내 주세요.</p><textarea class="in" id="sh-url" readonly style="height:120px;font-size:13px;word-break:break-all">${esc(url)}</textarea>`);
-    const u=$('#sh-url');u.onfocus=()=>u.select();u.focus()});
-}
-function vShare(code){
-  let t;try{const o=b64d(code);if(!/^\d{4}-\d\d-\d\d$/.test(o.s)||!/^\d{4}-\d\d-\d\d$/.test(o.e)||!Array.isArray(o.d))throw 0;
-    t={start:o.s,end:o.e,people:Math.max(1,Math.min(20,+o.p||1)),days:makeDays(o.s,o.e).map((d,i)=>({...d,items:(o.d[i]||[]).slice(0,40).map(x=>({id:uid(),time:/^\d\d:\d\d$/.test(x[0])?x[0]:'12:00',title:String(x[1]||'').slice(0,40),memo:String(x[2]||'').slice(0,200),cost:Math.max(0,+x[3]||0)}))}))}}catch(e){t=null}
-  if(!t){$('#main').innerHTML=`${band('일정을 열 수 없습니다','주소가 잘렸거나 잘못됐습니다. 보낸 분께 다시 받아 주세요.')}<div class="wrap"><div class="narrow slim" style="padding-top:30px"><a class="btn full" href="#/">처음으로</a></div></div>`;return}
-  const n=t.days.length;
-  $('#main').innerHTML=`${band(`나트랑 ${n-1}박 ${n}일`,`${full(t.start)} ~ ${mdw(t.end)}, ${t.people}명`,'<span class="dday">공유받은 일정</span>')}
-    <div class="wrap"><div class="narrow">
-    ${t.days.map((d,i)=>`<h2 class="sh-d">${i+1}일차 <small>${mdw(d.date)}</small></h2><div class="its">${d.items.length?d.items.map(it=>`<div class="it"><time>${it.time}</time><span><b>${esc(it.title)}</b>${it.memo?`<p>${esc(it.memo)}</p>`:''}${it.cost?`<span class="row2"><span class="won">${won(it.cost)}</span></span>`:''}</span></div>`).join(''):'<p class="mute sm" style="padding:12px 0">일정 없음</p>'}</div>`).join('')}
-    <button class="btn full" id="sh-get" style="margin-top:28px">내 일정으로 가져오기</button></div></div>`;
-  $('#sh-get').onclick=()=>{const put=()=>{S.trip=t;S.day=0;save();go('#/trip');toast('일정을 가져왔습니다')};
-    S.trip?ask('지금 일정을 바꿀까요?','내 여행에 이미 있는 일정은 지워지고, 공유받은 일정으로 바뀝니다.','가져오기',put):put()};
+    HIST.length=0;S.trip?.days.forEach(d=>d.items=d.items.filter(i=>i.bid!==b.id));save();render();toast('예약을 취소했습니다')});
 }
 
 /* ───────── 예약 확인 ───────── */
@@ -652,7 +556,7 @@ function vInfo(k){
       ${CONFIG.kakaoChannel?`<a class="btn full" href="${CONFIG.kakaoChannel}" target="_blank" rel="noopener">카카오톡 채널로 상담</a>`:`<div class="notice"><b>카카오톡 채널을 준비하고 있습니다</b><br>채널이 열리면 이 자리에 바로가기 버튼이 생깁니다.</div>`}
       <dl class="facts two"><div><dt>상담 시간 (한국 시각)</dt><dd>09:00 ~ 22:00</dd></div><div><dt>현지 긴급 연락</dt><dd>확정 안내에 기재</dd></div></dl></div></div>
     <h2 style="margin:34px 0 4px">먼저 확인해 보세요</h2>${faqHtml(FAQ.slice(0,3))}<p style="margin-top:14px"><a class="tlink" href="#/info/faq">자주 묻는 질문 모두 보기</a></p>`}
-  else if(k==='credits'){title='사진·그림 출처';body=`<p class="mute sm" style="margin-top:6px">아래 사진은 위키미디어 공용에 공개된 것을 저작자 표시 조건에 따라 사용했습니다.</p><table class="tt" style="margin-top:12px">${Object.values(PH).map(p=>`<tr><td>${p.t}</td><td class="mute" style="text-align:right">${esc(p.by)}, ${p.lic}</td></tr>`).join('')}</table><p class="xs mute" style="margin-top:12px">상품 그림과 일부 상품 사진은 화면 확인용으로 만든 이미지이며 실제 차량·장소와 다를 수 있습니다. 실시간 영상: 유튜브 NhaTrang_rent 채널 생방송. 날씨·파도: Open-Meteo. 환율: open.er-api.com.</p>`}
+  else if(k==='credits'){title='사진·그림 출처';body=`<p class="mute sm" style="margin-top:6px">아래 사진은 위키미디어 공용에 공개된 것을 저작자 표시 조건에 따라 사용했습니다.</p><table class="tt" style="margin-top:12px">${Object.values(PH).map(p=>`<tr><td>${p.t}</td><td class="mute" style="text-align:right">${esc(p.by)}, ${p.lic}</td></tr>`).join('')}</table><p class="xs mute" style="margin-top:12px">상품 그림과 일부 상품 사진은 화면 확인용으로 만든 이미지이며 실제 차량·장소와 다를 수 있습니다. 실시간 영상: 유튜브 NhaTrang_rent 채널 생방송. 날씨·파도: Open-Meteo. 환율: open.er-api.com. 지도의 해안선·도로·장소 위치: © OpenStreetMap 기여자(ODbL). 이동 거리와 시간: OSRM으로 계산한 어림값.</p>`}
   else if(DOCS[k]){[title,body]=DOCS[k]}
   else return go('#/');
   $('#main').innerHTML=`${band(title,sub)}<div class="wrap"><div class="narrow" style="padding-top:22px">${body}</div></div>`;
