@@ -52,10 +52,14 @@ function gallery(k){const x=PL[k],P=infoOf(k).ph||[];
   if(!P.length)return `<div class="pg none"><span>${stk(x.s)}</span></div>`;
   return `<div class="pg"><div class="pg-s" tabindex="0" aria-label="${x.n} 사진 ${P.length}장">${P.map((p,i)=>`<button data-ph="${i}" aria-label="${esc(p.c)} 크게 보기"><img src="img/p/${p.f}" alt="${esc(p.c)}" style="object-position:${p.pos||'50% 50%'}" ${i?'loading="lazy"':''} draggable="false"></button>`).join('')}</div>
     <span class="pg-k">${stk(x.s)}</span>${P.length>1?`<button class="pg-n a" aria-label="앞 사진">${ic('<path d="M15 5l-7 7 7 7"/>',18,2.8)}</button><button class="pg-n b" aria-label="다음 사진">${ic('<path d="M9 5l7 7-7 7"/>',18,2.8)}</button>`:''}
-    <p class="pg-c"><b></b><a target="_blank" rel="noopener"></a><i></i></p></div>`}
+    <p class="pg-c"><b></b><a target="_blank" rel="noopener"></a><i></i></p></div>${P.length>1?`<div class="pg-t">${P.map((p,i)=>`<button data-th="${i}" aria-label="${i+1}번째 사진 보기"><img src="img/p/${p.f}" alt="" loading="lazy" draggable="false"></button>`).join('')}</div>`:''}`}
+/* 여는 시간과 요금은 사진 바로 아래에 둔다. 사진이 적은 곳은 알아 둘 점도 함께 두어 자리가 비지 않게 한다 */
+const fewPh=k=>(infoOf(k).ph||[]).length<2;
+const facts=k=>{const f=infoOf(k),r=[['여는 시간',f.hours],['요금',f.fee],...(fewPh(k)?[['알아 둘 점',f.warn],['잘 맞는 여행',f.good]]:[])].filter(x=>x[1]);return r.length?`<dl class="fac">${r.map(([t,v])=>`<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>`:''};
 function bindGallery(root,k){const P=infoOf(k).ph||[],s=root.querySelector('.pg-s');if(!s)return;const c=root.querySelector('.pg-c');let at=-1;
-  const show=()=>{const i=Math.max(0,Math.min(P.length-1,Math.round(s.scrollLeft/(s.clientWidth||1))));if(i===at)return;at=i;c.children[0].textContent=P[i].c;c.children[1].textContent=`사진 ${P[i].by}, ${P[i].lic}`;c.children[1].href=P[i].src;c.children[2].textContent=`${i+1} / ${P.length}`};
+  const show=()=>{const i=Math.max(0,Math.min(P.length-1,Math.round(s.scrollLeft/(s.clientWidth||1))));if(i===at)return;at=i;root.querySelectorAll('.pg-t button').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-current',j===i)});c.children[0].textContent=P[i].c;c.children[1].textContent=`사진 ${P[i].by}, ${P[i].lic}`;c.children[1].href=P[i].src;c.children[2].textContent=`${i+1} / ${P.length}`};
   s.onscroll=show;show();const mv=d=>s.scrollTo({left:((at+d+P.length)%P.length)*s.clientWidth,behavior:calm()?'auto':'smooth'});
+  root.querySelectorAll('.pg-t button').forEach(b=>b.onclick=()=>s.scrollTo({left:+b.dataset.th*s.clientWidth,behavior:calm()?'auto':'smooth'}));
   if(P.length>1){root.querySelector('.pg-n.a').onclick=()=>mv(-1);root.querySelector('.pg-n.b').onclick=()=>mv(1)}
   s.onclick=e=>{const b=e.target.closest('[data-ph]');if(b)lightbox(k,+b.dataset.ph)};
   s.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();mv(1)}if(e.key==='ArrowLeft'){e.preventDefault();mv(-1)}}}
@@ -64,13 +68,13 @@ function tipsBlock(k){const f=infoOf(k);if(!f.best&&!f.pair)return '';
   const row=(t,b,extra='')=>b||extra?`<div><dt>${t}</dt><dd>${b||''}${extra}</dd></div>`:'';
   return `<section class="tps"><h3>가기 전에</h3>
     ${f.slot?.length?`<div class="slot" role="img" aria-label="가기 좋은 때: ${SLOT.filter(s=>f.slot.includes(s[0])).map(s=>s[1]).join(', ')}">${SLOT.map(([s,n,h,p])=>`<span class="${f.slot.includes(s)?'on':''}">${ic(p,24,2)}<b>${n}</b><small>${h}</small></span>`).join('')}</div>`:''}
-    <dl>${row('좋은 때',f.best)}${row('같은 날 묶기',f.pair,f.pk?.length?`<span class="pk-c">${f.pk.filter(p=>PL[p]).slice(0,4).map(p=>`<button data-go="${p}">${stk(PL[p].s)}${PL[p].n}</button>`).join('')}</span>`:'')}${row('준비물',f.prep)}${row('잘 맞는 여행',f.good)}${row('알아 둘 점',f.warn)}${row('여는 시간',f.hours)}${row('요금',f.fee)}</dl></section>`}
+    <dl>${row('좋은 때',f.best)}${row('같은 날 묶기',f.pair,f.pk?.length?`<span class="pk-c">${f.pk.filter(p=>PL[p]).slice(0,4).map(p=>`<button data-go="${p}">${stk(PL[p].s)}${PL[p].n}</button>`).join('')}</span>`:'')}${row('준비물',f.prep)}${fewPh(k)?'':row('잘 맞는 여행',f.good)+row('알아 둘 점',f.warn)}</dl></section>`}
 
 function placeSheet(k){
   const x=PL[k],t=S.trip,w=S.wish=S.wish||[],i=t?plannedDay(k):-1,p=MAPD.pos[k],pr=x.buy&&P(x.buy),r=!x.free&&hotelP()&&travel(hotelP(),k),bd=fitDay(k);let day=bd?bd.i:S.day;
   const past=t&&i>=0&&!x.free;
   openSheet(x.n,`<div class="pv ${x.free?'solo':''}">
-    ${x.free?'':`<div class="pv-g">${gallery(k)}</div>`}
+    ${x.free?'':`<div class="pv-g">${gallery(k)}${facts(k)}</div>`}
     <div class="pv-i">
       ${x.free?`<div class="ps"><span class="ps-i">${stk(x.s)}</span><p>${x.d}</p></div>`:`<p class="pv-d"><span class="cat">${PC[x.c]}</span>${x.d}</p><p class="sm mute">보통 ${dur(x.stay)} 머뭅니다${r?`, 숙소에서 ${r.how} 약 ${dur(r.m)}`:''}</p>`}
       ${past?`<p class="notice pv-n">${i+1}일차에 이미 붙어 있습니다.</p>`:''}
@@ -78,7 +82,7 @@ function placeSheet(k){
       ${t?`<div class="f pv-f"><span>며칠째에 갈까요</span><div class="seg" id="ps-d">${t.days.map((d,j)=>`<button type="button" data-j="${j}" class="${j===day?'on':''}" aria-pressed="${j===day}">${j+1}일차 <small>${dow(d.date)}</small></button>`).join('')}</div></div>`:''}
       <div class="pv-go"><button class="btn" id="ps-go">${t?'':'여행 날짜부터 정하기'}</button><button class="ib ${w.includes(k)?'on':''}" id="ps-w" aria-pressed="${w.includes(k)}" aria-label="찜">${ic(HEART,22,2.2)}</button>${p?`<a class="ib" target="_blank" rel="noopener" aria-label="구글 지도에서 열기" title="구글 지도에서 열기" href="https://www.google.com/maps/search/?api=1&query=${toLL(p).join(',')}">${ic('<path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',22,2.2)}</a>`:''}</div>
       ${pr?`<a class="row pv-b" href="#/p/${pr.id}"><span class="pic">${art(pr.id)}</span><span class="tx"><b>${pr.name}</b><span>${won(pr.from)}부터</span></span>${chev}</a>`:''}
-      ${x.free?'':tipsBlock(k)+'<p class="xs mute pv-w">여는 시간, 요금, 쉬는 날은 바뀔 수 있으니 가기 전에 확인하세요.</p>'}
+      ${x.free?'':tipsBlock(k)+'<p class="xs mute pv-w">2026년 12월에 찾아본 내용입니다. 여는 시간과 요금은 바뀔 수 있으니 가기 전에 확인하세요.</p>'}
     </div>
     ${x.free?'':'<section class="pv-r" id="rv"></section>'}</div>`,x.free?'':'wide');
   const root=$('#sheet'),label=()=>{if(t)$('#ps-go').textContent=`${day+1}일차에 붙이기`};label();

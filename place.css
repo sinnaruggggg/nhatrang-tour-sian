@@ -19,6 +19,8 @@ textarea.in{height:104px;padding:12px 14px;line-height:1.5;resize:vertical}
 .pg-c{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:9px 18px 0;font-size:14px}
 .pg-c a{grid-column:1;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pg-c a:hover{text-decoration:underline}
 .pg-c i{grid-column:2;grid-row:1;font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;color:var(--mute)}
+.pg-t{display:flex;gap:8px;margin-top:12px}.pg-t button{flex:1 1 0;min-width:0;max-width:84px;aspect-ratio:1;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1.5px var(--line);opacity:.72}.pg-t button.on,.pg-t button:hover{box-shadow:var(--o);opacity:1}.pg-t img{width:100%;height:100%;object-fit:cover}
+.fac{margin-top:16px;border-radius:14px;background:var(--sky);padding:4px 16px;font-size:14.5px;line-height:1.5}.fac>div{display:grid;grid-template-columns:78px minmax(0,1fr);gap:12px;padding:11px 0}.fac>div+div{border-top:2px dashed #C9D5F2}.fac dt{font-weight:800}
 .pg.none{display:grid;place-items:center;background:var(--sky);height:190px}.pg.none span{width:150px;height:150px}.pg.none img{width:100%;height:100%;object-fit:contain}
 .lb{position:fixed;inset:0;z-index:95;background:rgba(16,24,43,.94);display:grid;place-items:center;touch-action:pinch-zoom}
 .lb>img{max-width:94vw;max-height:calc(100dvh - 130px);border-radius:10px}
@@ -104,7 +106,7 @@ button.it2:hover b{text-decoration:underline;text-underline-offset:3px}button.it
 @media (min-width:900px){
   .sheet.wide{width:min(940px,calc(100vw - 48px))}
   .pv:not(.solo){grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:24px 30px;align-items:start}
-  .pv-g{position:sticky;top:0}.pg{margin:0}.pg-s{border-radius:18px;box-shadow:var(--o)}.pg-s button{aspect-ratio:4/3.3}.pg-c{padding-inline:2px}.pg.none{border-radius:18px;height:300px}.pg.none span{width:200px;height:200px}
+  .pv-g{position:sticky;top:0}.pg-t button{max-width:none}.pg{margin:0}.pg-s{border-radius:18px;box-shadow:var(--o)}.pg-s button{aspect-ratio:4/3.3}.pg-c{padding-inline:2px}.pg.none{border-radius:18px;height:300px}.pg.none span{width:200px;height:200px}
   .pv-r{grid-column:1/-1}
   .rt-g{grid-template-columns:repeat(3,minmax(0,1fr))}
   .rt-q{display:flex;justify-content:space-between;gap:20px}

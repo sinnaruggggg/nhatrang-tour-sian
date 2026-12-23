@@ -11,8 +11,8 @@ const PL={
   baidai:{n:'바이자이 해변',c:'sea',s:'beach',stay:120,d:'공항 가는 길에 있는 긴 모래 해변. 시내보다 한산합니다.',far:1},
   ponagar:{n:'포나가르 사원',c:'sight',s:'ponagar',stay:60,d:'참파 왕국 때 벽돌로 쌓은 탑 사원. 어깨와 무릎을 가리는 옷이 필요합니다.'},
   longson:{n:'롱선사',c:'sight',s:'longson',stay:50,d:'언덕 위 하얀 좌불상이 있는 절. 계단을 오르면 시내가 내려다보입니다.'},
-  cathedral:{n:'나트랑 대성당',c:'sight',s:'cathedral',stay:30,d:'언덕 위에 돌로 지은 성당. 미사 시간에는 안을 볼 수 없을 때가 있습니다.'},
-  tower:{n:'침향탑',c:'sight',s:'tower',stay:20,d:'해변 광장에 선 분홍빛 탑. 나트랑 인증 사진 자리입니다.'},
+  cathedral:{n:'나트랑 대성당',c:'sight',s:'cathedral',stay:30,d:'언덕 위에 선 고딕 성당. 미사 시간에는 안을 볼 수 없을 때가 있습니다.'},
+  tower:{n:'침향탑',c:'sight',s:'tower',stay:20,d:'해변 광장에 선 연꽃 모양의 흰 탑. 나트랑 인증 사진 자리입니다.'},
   honchong:{n:'혼쫑 곶',c:'sight',s:'honchong',stay:50,d:'큰 바위들이 바다로 뻗어 나간 곳. 만 전체가 한눈에 들어옵니다.'},
   yersin:{n:'예르생 박물관',c:'sight',s:'museum',stay:40,d:'페스트균을 찾아낸 의사 예르생의 방과 도구를 모아 둔 작은 박물관.'},
   ocean:{n:'해양학 박물관',c:'sight',s:'fish',stay:70,d:'수족관과 커다란 고래 뼈가 있는 바다 박물관. 선착장 바로 옆입니다.',k:1},
@@ -20,7 +20,7 @@ const PL={
   yangbay:{n:'양베이 폭포',c:'sight',s:'falls',stay:180,at:'09:00',d:'시내에서 한 시간 거리의 폭포 공원. 물놀이와 산책을 함께 합니다.',k:1,far:1},
   nem:{n:'넴느엉 부탄안',c:'food',s:'nem',stay:60,m:'l',d:'숯불에 구운 돼지고기 꼬치를 라이스페이퍼에 싸 먹는 집.'},
   bunca:{n:'분까 남베오',c:'food',s:'pho',stay:45,m:'l',d:'생선으로 국물을 낸 나트랑식 국수. 아침과 점심에 좋습니다.'},
-  lanterns:{n:'랜턴스',c:'food',s:'seafood',stay:70,m:'l',d:'베트남 가정식을 두루 내는 식당. 처음 먹는 사람도 편합니다.'},
+  lanterns:{n:'랜턴스',c:'food',s:'seafood',stay:70,m:'l',off:1,d:'문을 닫은 것으로 표시된 곳이 많은 식당입니다. 다른 식당으로 바꾸는 편이 안전합니다.'},
   laccanh:{n:'락깐 숯불구이',c:'food',s:'grill',stay:80,m:'d',d:'양념한 소고기를 상 위 화로에서 직접 구워 먹는 집.'},
   brew:{n:'루이지애나 브루하우스',c:'food',s:'seafood',stay:90,m:'d',d:'해변에 붙은 수제 맥주집. 해산물과 함께 저녁 먹기 좋습니다.'},
   cong:{n:'콩카페',c:'rest',s:'coffee',stay:50,m:'c',d:'코코넛 커피로 이름난 카페. 걷다가 쉬어 가기 좋습니다.'},
@@ -100,7 +100,7 @@ function fillDay(t,di,o){
   let lastC='';const had=d.items.slice(),mall=['lotte','center','vincom'];
   const busy=()=>had.map(i=>[mins(i.time)-20,mins(i.time)+stayOf(i)+15,i]).sort((a,b)=>a[0]-b[0]);
   let pos=hotelP()||'beach';
-  const pick=ok=>{const c=Object.keys(PL).filter(k=>!used.has(k)&&k!=='eat'&&PL[k].c!=='move'&&ok(PL[k],k)&&!(mall.includes(k)&&d.items.some(i=>mall.includes(i.pid))));if(!c.length)return null;
+  const pick=ok=>{const c=Object.keys(PL).filter(k=>!used.has(k)&&!PL[k].off&&k!=='eat'&&PL[k].c!=='move'&&ok(PL[k],k)&&!(mall.includes(k)&&d.items.some(i=>mall.includes(i.pid))));if(!c.length)return null;
     return c.map(k=>[k,(PL[k].free?6:travel(pos,k)?.m||0)+(PL[k].c===lastC&&PL[k].c!=='food'?14:0)+Math.random()*9]).sort((a,b)=>a[1]-b[1])[0][0]};
   const taste=x=>o.taste.some(k=>k==='kid'?x.k:x.c===k);
   for(let g=0;g<40&&cur<end;g++){
@@ -241,7 +241,7 @@ function paintMap(t,d){
       if(prev&&prev!==pin.p)legs.push({a:prev,b:pin.p,from:pid,to:it.id,col});prev=pin.p;pid=it.id});});
   if(h)stops.push({id:'hotel',p:h,home:1,st:'hotel',name:t.hotel||'숙소'});
   const sg=JSON.stringify([stops.map(s=>[s.id,s.p]),T.all]),fit=T.fit||(T.sg!==sg&&T.sg?1:0);T.sg=sg;T.fit=0;
-  TM.set({stops,legs,pop:true,fit,all:false,dots:Object.keys(PL).filter(k=>!PL[k].free&&k!=='airport').map(k=>({id:'d-'+k,pid:k,p:MAPD.pos[k],c:PL[k].c,name:PL[k].n}))});
+  TM.set({stops,legs,pop:true,fit,all:false,dots:Object.keys(PL).filter(k=>!PL[k].free&&!PL[k].off&&k!=='airport').map(k=>({id:'d-'+k,pid:k,p:MAPD.pos[k],c:PL[k].c,name:PL[k].n}))});
   $('#m-play').parentNode.hidden=!legs.length;
   $('#m-hotel span').textContent=h?(t.hotel||'숙소'):'숙소 찍기';$('#m-hotel').classList.toggle('need',!h);
   $('#mp').onclick=e=>{const a=e.target.closest('[data-place]'),b=e.target.closest('[data-stop]');if(a)placeSheet(a.dataset.place);else if(b){if(b.dataset.stop==='hotel')$('#m-hotel').click();else openItem(b.dataset.stop)}};
@@ -320,7 +320,7 @@ function moveTo(id,di,idx=null){const t=S.trip,s=t.days.find(d=>d.items.some(i=>
 const stickerBox=()=>`<div class="stk"><div class="stk-h"><label class="sch">${ic(I.find,18,2.2)}<input type="search" placeholder="장소 이름" aria-label="장소 찾기" value="${esc(T.q)}"></label><div class="stk-c">${[['all','모두'],...Object.entries(PC).filter(x=>x[0]!=='move'),['wish','찜']].map(([k,n])=>`<button data-c="${k}">${n}</button>`).join('')}</div></div><div class="stk-g"></div></div>`;
 function paintStk(b){
   const g=b.querySelector('.stk-g'),q=T.q.trim(),w=S.wish||[];
-  const ks=Object.keys(PL).filter(k=>PL[k].c!=='move'&&(T.cat==='all'||(T.cat==='wish'?w.includes(k):PL[k].c===T.cat))&&(!q||(PL[k].n+PL[k].d).includes(q)));
+  const ks=Object.keys(PL).filter(k=>PL[k].c!=='move'&&!PL[k].off&&(T.cat==='all'||(T.cat==='wish'?w.includes(k):PL[k].c===T.cat))&&(!q||(PL[k].n+PL[k].d).includes(q)));
   b.querySelectorAll('.stk-c button').forEach(x=>{x.classList.toggle('on',x.dataset.c===T.cat);if(x.dataset.c==='wish')x.textContent='찜'+(w.length?' '+w.length:'')});
   g.innerHTML=ks.length?ks.map(k=>{const i=PL[k].free?-1:plannedDay(k);return `<div class="sk ${i>=0?'used':''}" data-sk="${k}"><button class="sk-o" data-o="${k}"><span class="sk-i">${stk(PL[k].s)}</span><b>${PL[k].n}</b><small>${PC[PL[k].c]}${PL[k].free?'':PL[k].far?', 시내 밖':''}</small></button>${i>=0?`<em>${i+1}일차</em>`:`<button class="sk-p" data-p="${k}" aria-label="${PL[k].n} 담기">${ic(I.plus,17,3)}</button>`}${w.includes(k)?`<i class="hr">${ic(I.heart,14,2).replace('fill="none"','fill="currentColor"')}</i>`:''}</div>`}).join('')
     :`<p class="nil2">${T.cat==='wish'&&!q?'스티커를 눌러 찜해 두면 여기에 모입니다.':`찾는 장소가 없습니다. <button class="tlink" data-own>직접 적어 넣기</button>`}</p>`;
