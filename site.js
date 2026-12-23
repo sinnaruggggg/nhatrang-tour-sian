@@ -2,9 +2,18 @@
 /* ───────── 운영 설정: 정식 운영 때 이 부분만 바꾸면 됨 ───────── */
 const CONFIG={
   kakaoChannel:'',   // 카카오톡 채널 채팅 주소 (예: https://pf.kakao.com/_xxxx/chat). 상담용
+  event:{open:false,likes:10,winners:3,prizes:[]},   // 월별 추첨. likes: 응모에 필요한 좋아요 수, winners: 뽑는 사람 수. 상품이 정해지면 prizes:[['3명','상품 이름과 값']], open:true
   priceNote:'표시 가격은 화면 확인용 예시입니다.',
   demoNote:'지금은 시험 운영 화면입니다. 접수 내용이 아직 운영자에게 전달되지 않고 이 기기에만 저장됩니다.'
 };
+const EVENT_RULES=[
+  '올리기, 좋아요, 응모 모두 무료이며 예약이나 구매와 관계없습니다.',
+  '만 19세 이상만 응모할 수 있고, 운영자와 그 가족은 빠집니다.',
+  '한 사람이 한 달에 한 번만 당첨됩니다.',
+  '같은 사람이 여러 번 누르거나 프로그램으로 누른 좋아요는 빼고 셉니다.',
+  '당첨자에게는 따로 연락하고, 홈페이지에는 별명 일부를 가려 알립니다. 선물을 보낼 연락처는 당첨자에게만 받고, 다 쓰면 지웁니다.',
+  '값이 5만원을 넘는 선물은 값 전체의 22%를 세금으로 당첨자가 냅니다.',
+  '응모한 일정에는 경품 이벤트에 응모한 글이라는 표시가 붙습니다.'];
 const LIVE_ID='n8lmPY3dEfA';
 const W='https://upload.wikimedia.org/wikipedia/commons/thumb/';
 const PH={
@@ -90,6 +99,7 @@ const arrow='<span class="go" aria-hidden="true"><svg width="16" height="16" vie
 const PLANE='<g stroke="#10182B" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M17 19.5L46 13 6 25z" fill="#C9D6F5"/><path d="M17 19.5L46 13 22 31z" fill="#1257E0"/><path d="M2 5l44 8-29 6.5z" fill="#fff"/></g>';
 const TI={now:'<path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',
   shop:'<path d="M4 8a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 000 4v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2a2 2 0 000-4z"/><path d="M14 6v12" stroke-dasharray="2 3"/>',
+  routes:'<path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.500M15 6.500V20"/>',
   trip:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   my:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'};
 const WX=c=>c===0?'맑음':c<=2?'구름 조금':c===3?'흐림':c<=48?'안개':c<=57?'이슬비':c<=67?'비':c<=77?'눈':c<=82?'소나기':'뇌우';
@@ -131,9 +141,12 @@ function newOrder(id,preDate){
 }
 
 /* ───────── 창, 알림 ───────── */
-function openSheet(title,html){$('#sheet').innerHTML=`<div class="sheet-h"><h2>${title}</h2><button class="x" id="sx" aria-label="닫기">${ic('<path d="M5 5l14 14M19 5L5 19"/>',20,2.4)}</button></div>`+html;
+const BACK=['#top','#main','footer','#tabbar'];
+function openSheet(title,html,cls=''){if(!$('#sheet').classList.contains('on'))openSheet.from=document.activeElement;BACK.forEach(s=>$(s).inert=true);
+  setTimeout(()=>{const s=$('#sheet');if(s.classList.contains('on')&&!s.contains(document.activeElement))$('#sx')?.focus({preventScroll:true})},60);
+  $('#sheet').className='sheet '+cls;void $('#sheet').offsetWidth;$('#sheet').innerHTML=`<div class="sheet-h"><h2 id="sheet-t">${title}</h2><button class="x" id="sx" aria-label="닫기">${ic('<path d="M5 5l14 14M19 5L5 19"/>',20,2.4)}</button></div>`+html;
   $('#sheet').classList.add('on');$('#scrim').classList.add('on');$('#sx').onclick=closeSheet;$('#sheet').scrollTop=0}
-function closeSheet(){$('#sheet').classList.remove('on');$('#scrim').classList.remove('on')}
+function closeSheet(){if(!$('#sheet').classList.contains('on'))return;BACK.forEach(s=>$(s).inert=false);$('#sheet').classList.remove('on');$('#scrim').classList.remove('on');const f=openSheet.from;if(f?.isConnected&&f!==document.body)f.focus({preventScroll:true})}
 $('#scrim').onclick=closeSheet;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2400)}
@@ -185,27 +198,27 @@ async function loadWeather(){
     hopSel=bestDay().date;
   }catch(e){NOW=null;FC=[]}
   WLOADED=true;
-  const r=route().name; if(r==='now'){paintNow();paintStamps()} else if(r==='trip'||r==='detail')render();
+  const r=route().name; if(r==='now'){paintNow();paintStamps()} else if(r==='detail'||(r==='trip'&&S.trip))render();
 }
 function loadRate(){fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json()).then(j=>{if(j.rates){RATE={VND:j.rates.VND,KRW:j.rates.KRW,RUB:j.rates.RUB};
   const d=new Date(j.time_last_update_unix*1000);RATE_AT=`${d.getMonth()+1}월 ${d.getDate()}일 환율`;if($('#usd'))paintFx()}}).catch(()=>{})}
 
 /* ───────── 길 찾기 ───────── */
 function route(){const h=location.hash.replace(/^#\/?/,'');const [a,...r]=h.split('/');
-  const map={'':'now',trip:'trip',shop:'shop',my:'my',p:'detail',order:'order',done:'done',b:'booking',info:'info',share:'share'};
+  const map={'':'now',trip:'trip',shop:'shop',my:'my',p:'detail',order:'order',done:'done',b:'booking',info:'info',share:'share',routes:'routes',event:'event'};
   return {name:map[a]||'now',arg:r.join('/')}}
-const MAIN=[['now','#/','홈','지금 나트랑'],['shop','#/shop','차량·투어','차량·투어'],['trip','#/trip','내 여행','내 여행'],['my','#/my','예약 확인','예약 확인']];
-const PARENT={detail:'shop',order:'shop',done:'shop',booking:'my',share:'trip'};
+const MAIN=[['now','#/','홈','지금 나트랑'],['shop','#/shop','차량·투어','차량·투어'],['trip','#/trip','내 여행','내 여행'],['routes','#/routes','일정 구경','일정 구경'],['my','#/my','예약 확인','예약 확인']];
+const PARENT={detail:'shop',order:'shop',done:'shop',booking:'my',share:'trip',event:'routes'};
 let lastRoute='', onScrollPage=null;
 function render(){
-  const r=route(), sub=!['now','trip','shop','my'].includes(r.name), cur=PARENT[r.name]||r.name;
+  const r=route(), sub=!['now','trip','shop','my','routes'].includes(r.name)||(r.name==='routes'&&!!r.arg), cur=PARENT[r.name]||r.name;
   onScrollPage=null;
   document.body.classList.toggle('sub',sub);
   const waiting=S.bookings.some(b=>b.status==='wait');
   $('#tabbar').innerHTML=MAIN.map(([k,h,n])=>`<a class="tab ${k===r.name?'on':''}" href="${h}" ${k===r.name?'aria-current="page"':''}>${k==='my'&&waiting?'<span class="dot"></span>':''}<i>${ic(TI[k],22)}</i>${n}</a>`).join('');
   $('#gnb').innerHTML=MAIN.map(([k,h,,n])=>`<a class="${k===cur?'on':''}" href="${h}">${n}</a>`).join('');
   const key=r.name+'/'+r.arg, fresh=key!==lastRoute;
-  ({now:vNow,trip:vTrip,shop:vShop,my:vMy,detail:vDetail,order:vOrder,done:vDone,booking:vBooking,info:vInfo,share:vShare})[r.name](r.arg);
+  ({now:vNow,trip:vTrip,shop:vShop,my:vMy,detail:vDetail,order:vOrder,done:vDone,booking:vBooking,info:vInfo,share:vShare,routes:vRoutes,event:vEvent})[r.name](r.arg);
   if(fresh){window.scrollTo(0,0);const m=$('#main');m.classList.remove('pgin');if(lastRoute){void m.offsetWidth;m.classList.add('pgin')}lastRoute=key}
 }
 window.addEventListener('hashchange',()=>{closeSheet();render()});
@@ -288,6 +301,11 @@ function vNow(){
   <section class="hs" id="goods"><div class="wrap">
     <div class="sec-h"><div><h2>차량과 투어</h2><p class="sub" style="margin:0">표를 누르면 자세한 내용과 요금이 열립니다.</p></div><a class="tlink" href="#/shop">전체 보기</a></div>
     <div class="grid" style="margin-top:26px">${PRODUCTS.map(p=>ticket(p)).join('')}${planTicket()}</div>
+  </div></section>
+
+  <section class="hs" id="picks" style="padding-top:0"><div class="wrap">
+    <div class="sec-h"><div><h2>어디부터 갈지 모르겠다면</h2><p class="sub" style="margin:0">짜여 있는 일정을 골라 내 날짜에 맞춰 바꿔 쓰세요.</p></div><a class="tlink" href="#/routes">일정 모두 보기</a></div>
+    <div class="rt-g" style="margin-top:26px">${PICKS.slice(0,3).map(routeCard).join('')}</div>
   </div></section>
 
   <section class="hs" id="fx" style="padding-top:0"><div class="wrap duo">
@@ -531,7 +549,7 @@ function vMy(){
         :`<a class="tripcard" href="#/trip"><p class="dday">무료</p><h2>내 여행 일정 만들기</h2><p>날짜만 넣으면 일정표가 만들어집니다.</p>${arrow}</a>`}
     </aside>
   </div></div>`;
-  $('#m-wipe').onclick=()=>ask('모두 지울까요?','일정, 기록, 예약 내역, 저장된 예약자 정보가 이 기기에서 지워집니다.','모두 지우기',()=>{S=blank();save();render();toast('지웠습니다')});
+  $('#m-wipe').onclick=()=>ask('모두 지울까요?','일정, 기록, 예약 내역, 저장된 예약자 정보와 내가 쓴 후기, 올린 일정, 좋아요, 찜이 이 기기에서 지워집니다.','모두 지우기',()=>{S=blank();save();render();toast('지웠습니다')});
 }
 
 /* ───────── 안내 ───────── */
@@ -545,8 +563,8 @@ const FAQ=[
 const faqHtml=a=>`<div class="faq">${a.map(([q,x])=>`<details><summary>${q}</summary><p>${x}</p></details>`).join('')}</div>`;
 const DOCS={
   refund:['취소·환불 규정',`<table class="tt pr" style="margin-top:12px">${REFUND.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table><div class="doc"><h2>알아 두실 점</h2><ul><li>기준 시각은 나트랑 현지 시각입니다.</li><li>확정 전 접수는 언제든 수수료 없이 취소할 수 있습니다.</li><li>날짜 변경은 이용일 2일 전까지 한 번 무료입니다.</li></ul><p class="xs mute">정식 운영 전 초안이며, 운영 정책이 정해지면 바뀔 수 있습니다.</p></div>`],
-  terms:['이용약관',`<div class="doc"><h2>1. 서비스</h2><p>TOVI 나트랑은 나트랑 현지 차량과 투어의 예약 접수, 여행 일정 관리, 현지 정보를 제공합니다.</p><h2>2. 예약의 성립</h2><p>예약은 이용자가 홈페이지에서 접수하고, 현지 담당자가 확정 안내를 보낸 때 성립합니다. 접수만으로는 예약이 확정되지 않습니다.</p><h2>3. 요금과 결제</h2><p>화면의 금액은 예상 금액이며, 확정 안내 때 최종 금액과 결제 방법을 알려 드립니다.</p><h2>4. 취소와 환불</h2><p>취소·환불 규정을 따릅니다.</p><h2>5. 현지 정보</h2><p>날씨, 파도, 환율, 호핑투어 지수는 외부 예보를 바탕으로 한 참고 정보이며 실제와 다를 수 있습니다.</p><p class="xs mute">정식 운영 전 초안입니다. 사업자 등록 후 확정본으로 바뀝니다.</p></div>`],
-  privacy:['개인정보 처리방침',`<div class="doc"><h2>수집하는 정보</h2><ul><li>예약 접수 때: 이름, 카카오톡 ID 또는 휴대전화 번호, 항공편명, 숙소, 요청 사항</li></ul><h2>쓰는 목적</h2><p>예약 확인과 확정 안내, 차량 배정, 현지에서의 연락에만 씁니다.</p><h2>보관</h2><p>일정과 예약 내역은 이용자의 기기 브라우저에 저장됩니다. 접수된 예약 정보는 이용일로부터 관련 법령이 정한 기간 동안 보관한 뒤 지웁니다.</p><h2>지우는 방법</h2><p>예약 확인 화면 맨 아래에서 기기에 저장된 내용을 모두 지울 수 있습니다. 접수된 예약 정보의 삭제는 상담으로 요청해 주세요.</p><p class="xs mute">정식 운영 전 초안입니다. 사업자 등록 후 확정본으로 바뀝니다.</p></div>`]
+  terms:['이용약관',`<div class="doc"><h2>1. 서비스</h2><p>TOVI 나트랑은 나트랑 현지 차량과 투어의 예약 접수, 여행 일정 관리, 현지 정보를 제공합니다.</p><h2>2. 예약의 성립</h2><p>예약은 이용자가 홈페이지에서 접수하고, 현지 담당자가 확정 안내를 보낸 때 성립합니다. 접수만으로는 예약이 확정되지 않습니다.</p><h2>3. 요금과 결제</h2><p>화면의 금액은 예상 금액이며, 확정 안내 때 최종 금액과 결제 방법을 알려 드립니다.</p><h2>4. 취소와 환불</h2><p>취소·환불 규정을 따릅니다.</p><h2>5. 후기와 일정 공유</h2><p>후기와 일정은 쓴 사람의 것이며, 올리면 홈페이지에 보이는 데 동의한 것으로 봅니다. 후기는 언제든 고치거나 지울 수 있고, 올린 일정은 언제든 내릴 수 있습니다. 별점이 낮다는 이유로 후기를 지우지 않으며, 개인정보나 욕설, 광고, 사실과 다른 내용은 상담으로 신고할 수 있습니다. 권리를 침해했다는 신고가 들어오면 확인하는 동안 길게는 30일까지 글을 가릴 수 있고, 가린 자리에 그 사실을 표시하고 신고한 사람과 쓴 사람에게 알립니다. 쓴 사람은 상담으로 이의를 낼 수 있습니다.</p><h2>6. 현지 정보</h2><p>날씨, 파도, 환율, 호핑투어 지수는 외부 예보를 바탕으로 한 참고 정보이며 실제와 다를 수 있습니다.</p><p class="xs mute">정식 운영 전 초안입니다. 사업자 등록 후 확정본으로 바뀝니다.</p></div>`],
+  privacy:['개인정보 처리방침',`<div class="doc"><h2>수집하는 정보</h2><ul><li>예약 접수 때: 이름, 카카오톡 ID 또는 휴대전화 번호, 항공편명, 숙소, 요청 사항</li><li>후기와 일정을 올릴 때: 별명, 다녀온 달, 간 시간대, 누구와 갔는지, 별점, 제목과 쓴 글, 일정의 장소와 시각, 머무는 시간, 추첨 응모 여부</li><li>좋아요를 누를 때: 누른 일정</li></ul><h2>쓰는 목적</h2><p>예약 정보는 예약 확인과 확정 안내, 차량 배정, 현지에서의 연락에만 씁니다. 별명과 글은 후기와 일정을 보여 주는 데만 씁니다.</p><h2>보관</h2><p>일정과 예약 내역은 이용자의 기기 브라우저에 저장됩니다. 후기, 올린 일정, 좋아요도 지금은 이용자의 기기 브라우저에만 저장되며, 후기는 장소 창에서, 올린 일정은 그 일정 화면에서 지울 수 있습니다. 접수된 예약 정보는 이용일로부터 관련 법령이 정한 기간 동안 보관한 뒤 지웁니다.</p><h2>지우는 방법</h2><p>예약 확인 화면 맨 아래에서 기기에 저장된 내용을 모두 지울 수 있습니다. 접수된 예약 정보의 삭제는 상담으로 요청해 주세요.</p><p class="xs mute">정식 운영 전 초안입니다. 사업자 등록 후 확정본으로 바뀝니다.</p></div>`]
 };
 function vInfo(k){
   let title,sub='',body;
@@ -556,7 +574,7 @@ function vInfo(k){
       ${CONFIG.kakaoChannel?`<a class="btn full" href="${CONFIG.kakaoChannel}" target="_blank" rel="noopener">카카오톡 채널로 상담</a>`:`<div class="notice"><b>카카오톡 채널을 준비하고 있습니다</b><br>채널이 열리면 이 자리에 바로가기 버튼이 생깁니다.</div>`}
       <dl class="facts two"><div><dt>상담 시간 (한국 시각)</dt><dd>09:00 ~ 22:00</dd></div><div><dt>현지 긴급 연락</dt><dd>확정 안내에 기재</dd></div></dl></div></div>
     <h2 style="margin:34px 0 4px">먼저 확인해 보세요</h2>${faqHtml(FAQ.slice(0,3))}<p style="margin-top:14px"><a class="tlink" href="#/info/faq">자주 묻는 질문 모두 보기</a></p>`}
-  else if(k==='credits'){title='사진·그림 출처';body=`<p class="mute sm" style="margin-top:6px">아래 사진은 위키미디어 공용에 공개된 것을 저작자 표시 조건에 따라 사용했습니다.</p><table class="tt" style="margin-top:12px">${Object.values(PH).map(p=>`<tr><td>${p.t}</td><td class="mute" style="text-align:right">${esc(p.by)}, ${p.lic}</td></tr>`).join('')}</table><p class="xs mute" style="margin-top:12px">상품 그림과 일부 상품 사진은 화면 확인용으로 만든 이미지이며 실제 차량·장소와 다를 수 있습니다. 실시간 영상: 유튜브 NhaTrang_rent 채널 생방송. 날씨·파도: Open-Meteo. 환율: open.er-api.com. 지도의 해안선·도로·장소 위치: © OpenStreetMap 기여자(ODbL). 이동 거리와 시간: OSRM으로 계산한 어림값.</p>`}
+  else if(k==='credits'){title='사진·그림 출처';body=`<p class="mute sm" style="margin-top:6px">아래 사진은 위키미디어 공용에 공개된 것을 저작자 표시 조건에 따라 사용했습니다.</p><table class="tt" style="margin-top:12px">${Object.values(PH).map(p=>`<tr><td>${p.t}</td><td class="mute" style="text-align:right">${esc(p.by)}, ${p.lic}</td></tr>`).join('')}${Object.values(typeof INFO==='object'?INFO:{}).flatMap(x=>x.ph||[]).map(p=>`<tr><td><a class="tlink" style="white-space:normal" href="${p.src}" target="_blank" rel="noopener">${esc(p.c)}</a></td><td class="mute" style="text-align:right">${esc(p.by)}, <a href="${p.lu}" target="_blank" rel="noopener">${p.lic}</a></td></tr>`).join('')}</table><p class="xs mute" style="margin-top:10px">장소 사진은 화면에 맞게 크기를 줄이고 일부를 잘라 보여 줍니다.</p><p class="xs mute" style="margin-top:12px">상품 그림과 일부 상품 사진은 화면 확인용으로 만든 이미지이며 실제 차량·장소와 다를 수 있습니다. 실시간 영상: 유튜브 NhaTrang_rent 채널 생방송. 날씨·파도: Open-Meteo. 환율: open.er-api.com. 지도: OpenFreeMap, © OpenMapTiles, © OpenStreetMap 기여자(ODbL). 지도 프로그램: MapLibre GL JS(BSD-3). 이동 거리와 시간: OSRM으로 계산한 어림값.</p>`}
   else if(DOCS[k]){[title,body]=DOCS[k]}
   else return go('#/');
   $('#main').innerHTML=`${band(title,sub)}<div class="wrap"><div class="narrow" style="padding-top:22px">${body}</div></div>`;
